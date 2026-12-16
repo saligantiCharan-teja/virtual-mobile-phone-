@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Redmi Note 15 Pro+ | Virtual HyperOS</title>
+<meta name="claude:search" content="An interactive virtual Redmi Note 15 Pro+ phone running a HyperOS 4 style interface in the browser. Unlock it, open apps, use gesture navigation and recent apps, and search with Google inside the device. Similar to an Android phone emulator.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:grid;place-items:center;padding:15px;background:radial-gradient(circle,#40516b,#080d17);font-family:Arial,sans-serif;color:white}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+
+/* PHONE BODY */
+.phone{
+ position:relative;width:min(390px,96vw);height:min(840px,96vh);
+ min-height:580px;padding:7px;background:linear-gradient(90deg,#17191e,#41454c 45%,#15171b);
+ border:7px solid #30343b;border-radius:48px;
+ box-shadow:0 25px 70px #000b,0 0 0 1px #7775;
+ overflow:visible;
+}
+.screen{
+ width:100%;height:100%;position:relative;overflow:hidden;
+ border-radius:34px;background:#172943;isolation:isolate;
+}
+.wallpaper{
+ position:absolute;inset:0;z-index:0;
+ background:radial-gradient(ellipse at 75% 25%,#b3cbe5,transparent 32%),
+ radial-gradient(ellipse at 20% 80%,#315b88,transparent 40%),
+ linear-gradient(140deg,#17253d,#536f91 55%,#10182c);
+ transition:.4s
+}
+.wallpaper:after{
+ content:"";position:absolute;width:260px;height:420px;left:28%;top:28%;
+ border-radius:50%;transform:rotate(35deg);
+ background:linear-gradient(130deg,#d3e3f266,#42648c22)
+}
+
+/* REALISTIC PHYSICAL SIDE BUTTONS */
+.side-key{
+ position:absolute;z-index:80;width:7px;border:1px solid #73777e;
+ background:linear-gradient(90deg,#17191d,#92969c,#30343a);
+ box-shadow:1px 1px 3px #0009;
+ cursor:pointer;
+}
+.volume-up{right:-13px;top:145px;height:43px;border-radius:0 5px 5px 0}
+.volume-down{right:-13px;top:194px;height:43px;border-radius:0 5px 5px 0}
+.power-key{right:-13px;top:258px;height:65px;border-radius:0 5px 5px 0}
+.side-key:active{filter:brightness(1.5);transform:translateX(-2px)}
+.power-label{
+ position:absolute;right:-49px;top:278px;font-size:8px;
+ color:#bfc5ce;opacity:.65;pointer-events:none
+}
+.volume-label{
+ position:absolute;right:-54px;top:165px;font-size:8px;
+ color:#bfc5ce;opacity:.65;pointer-events:none
+}
+.phone:before{
+ content:"";position:absolute;left:-8px;top:95px;width:3px;height:65px;
+ border-radius:4px;background:#81858c;opacity:.6
+}
+
+/* STATUS BAR */
+.status{
+ position:absolute;z-index:32;top:0;left:0;right:0;height:34px;
+ padding:0 20px;display:flex;align-items:center;justify-content:space-between;
+ font-size:12px;font-weight:bold;cursor:pointer
+}
+.status-right{display:flex;gap:5px;align-items:center;font-size:11px}
+.status svg{display:block}
+.hole{position:absolute;z-index:33;top:9px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#000;box-shadow:0 0 0 2px #0008,inset 0 0 3px #3b4f78;pointer-events:none}
+
+/* GESTURE NAVIGATION (HyperOS) */
+.navpill,.navzone,.edgeback{display:none}
+.awake .navpill{display:block;position:absolute;z-index:61;bottom:7px;left:50%;width:118px;height:5px;margin-left:-59px;border-radius:5px;background:#fff;box-shadow:0 0 4px #0007;pointer-events:none}
+.awake .navzone{display:block;position:absolute;z-index:60;bottom:0;left:25%;width:50%;height:22px;cursor:pointer}
+.awake .edgeback{display:block;position:absolute;z-index:59;left:0;top:35%;width:10px;height:35%;cursor:pointer}
+.recents{position:absolute;inset:0;z-index:58;background:#0b1424e8;backdrop-filter:blur(18px);display:none;padding:60px 14px 40px;text-align:center}
+.recents.open{display:block;animation:quickIn .2s ease}
+.rcards{display:flex;gap:14px;overflow-x:auto;padding:6px 4px 14px;scroll-snap-type:x mandatory}
+.rcard{flex:0 0 64%;height:420px;background:#f2f4f8;color:#172033;border-radius:22px;position:relative;scroll-snap-align:center;overflow:hidden;cursor:pointer;text-align:left}
+.rhead{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:bold;font-size:13px;background:#fff}
+.rhead .app-icon{width:30px;height:30px;font-size:16px;border-radius:10px;box-shadow:none}
+.rprev{display:grid;place-items:center;height:calc(100% - 52px)}
+.rprev .app-icon{width:84px;height:84px;font-size:44px;border-radius:26px}
+.rx{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:#e6eaf2;display:grid;place-items:center;font-size:12px}
+
+/* LOCK SCREEN */
+.lock{
+ position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
+ align-items:center;text-align:center;padding-top:125px;
+ background:linear-gradient(145deg,#172944,#344c6b 55%,#10192c);
+ transition:.35s
+}
+.lock.hidden{opacity:0;transform:scale(1.04);pointer-events:none}
+.lock-time{font-size:76px;font-weight:300;letter-spacing:-4px}
+.lock-date{font-size:15px;margin-top:7px}
+.lock-hint{position:absolute;bottom:120px;font-size:13px;color:#e0e9f7}
+.fingerprint{
+ position:absolute;bottom:52px;width:65px;height:65px;
+ border:1px solid #ffffff88;border-radius:50%;display:grid;
+ place-items:center;font-size:28px;background:#ffffff15;
+ cursor:pointer;animation:pulse 2s infinite;
+}
+@keyframes pulse{50%{box-shadow:0 0 22px #b8d5ff66}}
+.fingerprint:active{background:#a9d1ff55;transform:scale(.93)}
+
+/* HOME SCREEN */
+.page{position:absolute;inset:34px 0 0;z-index:2;display:none}
+.page.active{display:block;animation:screenIn .25s ease}
+@keyframes screenIn{from{opacity:.4;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+.home{padding:17px 16px;overflow:hidden}
+.widget-clock{margin:17px 3px 12px;cursor:pointer}
+.big-time{font-size:55px;font-weight:300;letter-spacing:-3px}
+.widget-date{font-size:13px;color:#e0e8f4}
+.weather{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:12px 15px;border-radius:18px;background:#ffffff20;
+ border:1px solid #ffffff25;margin:14px 2px;cursor:pointer;
+ backdrop-filter:blur(12px)
+}
+.weather-temp{font-size:26px}
+.weather small{display:block;color:#dce6f4;margin-top:4px}
+.searchbar{
+ display:flex;align-items:center;gap:10px;background:#fff;color:#3c4657;
+ border-radius:25px;padding:13px 16px;margin:15px 2px;cursor:pointer
+}
+.searchbar img{width:20px;height:20px}
+.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 6px;padding:8px 0}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;cursor:pointer;user-select:none;transition:transform .16s}
+.app:active{transform:scale(.86)}
+.app-icon{
+ width:53px;height:53px;border-radius:17px;background:#fff;color:#27364b;
+ display:grid;place-items:center;font-size:27px;box-shadow:0 5px 13px #0003;
+ overflow:hidden;transition:.2s
+}
+.app-icon img{width:29px;height:29px}
+.app-name{font-size:11px;text-shadow:0 1px 4px #000;white-space:nowrap}
+.dock{
+ position:absolute;bottom:24px;left:0;right:0;padding:9px 7px;
+ border-radius:24px;background:#ffffff24;border:1px solid #ffffff24;
+ display:flex;justify-content:space-around;backdrop-filter:blur(15px)
+}
+.dock .app-icon{width:49px;height:49px}
+.dock .app-name{display:none}
+.dots{position:absolute;bottom:99px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+.dot{width:6px;height:6px;border-radius:10px;background:#ffffff66;cursor:pointer}
+.dot.selected{width:18px;background:white}
+.edit-tools{
+ display:none;position:absolute;bottom:115px;left:3px;right:3px;
+ background:#17243cee;padding:9px;border-radius:15px;z-index:8;
+ gap:5px;flex-wrap:wrap;justify-content:center
+}
+.editing .edit-tools{display:flex}
+.edit-tools button{background:#ffffff22;color:white;border:0;border-radius:18px;padding:8px}
+
+/* APP DRAWER */
+.drawer{
+ position:absolute;inset:34px 0 0;z-index:20;background:#17243bf5;
+ backdrop-filter:blur(20px);padding:20px 16px 34px;overflow:auto;display:none
+}
+.drawer.open{display:block;animation:drawerIn .25s ease}
+@keyframes drawerIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.drawer h2{margin:8px 0 17px}
+.drawer input{width:100%;padding:13px;border:0;border-radius:25px;margin-bottom:20px}
+.drawer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 5px}
+
+/* APP WINDOW */
+.window{
+ position:absolute;inset:34px 0 0;z-index:22;background:#f2f4f8;
+ color:#172033;display:none;overflow:auto
+}
+.window.open{display:block;animation:appIn .22s ease}
+@keyframes appIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.app-header{
+ height:57px;position:sticky;top:0;z-index:5;background:white;
+ border-bottom:1px solid #e5e8ef;display:flex;align-items:center;
+ gap:15px;padding:0 16px;font-size:18px;font-weight:bold
+}
+.back{border:0;background:none;font-size:27px;color:#26354b}
+.body{padding:16px 16px 34px;min-height:calc(100% - 57px)}
+.panel,.setting-row,.contact-card,.note-card{
+ background:white;border-radius:15px;padding:15px;margin-bottom:11px;
+ box-shadow:0 2px 8px #14294a0a
+}
+.setting-row{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.setting-row small{display:block;color:#7b8493;margin-top:4px}
+.action{background:#2867d8;color:white;border:0;border-radius:11px;padding:11px 15px;margin:5px 3px}
+.secondary{background:#e5eaf3;color:#26354b}
+.field{width:100%;border:1px solid #d9dfeb;background:white;color:#172033;border-radius:11px;padding:12px;margin:7px 0 12px}
+textarea.field{min-height:90px}
+
+/* CONTROL CENTRE */
+.quick{
+ position:absolute;inset:0;z-index:35;
+ background:linear-gradient(145deg,#263d5cf7,#101b30fa);
+ backdrop-filter:blur(22px);display:none;padding:48px 16px 34px;overflow:auto
+}
+.quick.open{display:block;animation:quickIn .2s ease}
+@keyframes quickIn{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+.quick-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{padding:17px 12px;border-radius:17px;background:#ffffff20;border:1px solid #ffffff20;cursor:pointer}
+.tile.on{background:#dceaff;color:#172b47}
+.tile strong{display:block;margin-top:8px}
+.tile small{display:block;margin-top:4px}
+.range{width:100%;margin:18px 0;accent-color:#b8d5ff}
+.toast{
+ position:absolute;z-index:100;bottom:34px;left:50%;
+ transform:translateX(-50%);padding:11px 16px;background:#101b2e;
+ color:white;border-radius:24px;font-size:12px;white-space:nowrap;display:none
+}
+.toast.show{display:block;animation:toastIn .2s ease}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* GOOGLE (opens inside the device) */
+.google-screen{margin:-16px;min-height:calc(100% + 32px);background:white;color:#202124;padding:30px 14px 40px;text-align:left}
+.google-logo{font-size:44px;font-weight:bold;letter-spacing:-3px;margin:10px 0 25px;text-align:center}
+.google-search{
+ display:flex;align-items:center;border:1px solid #dfe3eb;
+ border-radius:28px;padding:11px;gap:8px;box-shadow:0 2px 7px #0001
+}
+.google-search input{border:0;outline:0;flex:1;min-width:0;font-size:14px;color:#222}
+.google-search button{border:0;background:white;color:#555}
+.google-results{text-align:left;margin-top:18px}
+.google-result{padding:14px 3px;border-bottom:1px solid #eee}
+.google-result a{color:#1a55b5;text-decoration:none;font-size:16px;display:block;margin-top:3px}
+.google-result small{display:block;color:#188038;margin:5px 0}
+.google-result p{font-size:12px;color:#606873;margin-top:5px;line-height:1.5}
+.google-shortcuts{display:flex;justify-content:center;gap:8px;margin-top:17px;flex-wrap:wrap}
+.google-shortcuts button{border:0;border-radius:20px;background:#f0f3f8;padding:9px 12px;color:#333}
+.gtabs{display:flex;gap:18px;overflow:auto;margin:14px 2px 0;border-bottom:1px solid #e3e6ec;font-size:13px;color:#5f6368;white-space:nowrap}
+.gtabs span{padding:8px 0}
+.gtabs .sel{color:#1a73e8;border-bottom:3px solid #1a73e8}
+.gcard{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:#f4f6fa;margin-top:10px;cursor:pointer}
+.gcard b{display:block;font-size:14px;font-weight:600;color:#202124}
+.gcard small{color:#5f6368}
+.gcard .gi{font-size:24px}
+.gai{background:linear-gradient(135deg,#eaf2ff,#f6ecff);border-radius:18px;padding:14px;margin-top:14px;font-size:13px;line-height:1.55;color:#303134}
+
+/* CHROME */
+.browser{background:#e9edf4;min-height:100%;margin:-16px;padding:0;color:#172033}
+.browser-toolbar{background:#fff;padding:10px;position:sticky;top:57px;z-index:4;box-shadow:0 2px 6px #0001}
+.browser-controls{display:flex;align-items:center;gap:5px;margin-bottom:9px}
+.browser-controls button{border:0;background:#edf1f6;border-radius:9px;padding:9px 10px;color:#24344b}
+.address-row{display:flex;gap:6px}
+.address-row input{min-width:0;flex:1;border:1px solid #dce1e9;background:#f4f6f9;border-radius:22px;padding:11px 13px;color:#172033;font-size:13px}
+.address-row button{border:0;border-radius:20px;background:#2867d8;color:white;padding:0 13px}
+.browser-tabs{display:flex;gap:6px;overflow:auto;padding:7px 10px;background:#e5e9f0}
+.browser-tab{border:0;border-radius:10px 10px 0 0;padding:8px 12px;background:#fff;color:#26354b;white-space:nowrap}
+.browser-tab.active{background:#fff}
+.browser-content{padding:14px;min-height:430px;background:#fff}
+.browser-content .google-screen{margin:-14px;min-height:calc(100% + 28px)}
+.browser-home{text-align:center;padding:35px 5px}
+.browser-home h1{font-size:32px;color:#4285f4;margin-bottom:18px}
+.browser-home p{font-size:13px;color:#657084;line-height:1.6;margin:15px}
+.browser-home button{border:0;background:#eaf1ff;color:#2458a6;padding:10px 14px;border-radius:20px;margin:5px}
+.browser-frame{width:100%;height:480px;border:0;background:white;display:block;margin-top:12px}
+.browser-message{background:#f0f4fa;border-radius:13px;padding:16px;color:#36445a;font-size:13px;line-height:1.6}
+.browser-message button{margin-top:10px}
+.camera-view{width:100%;height:280px;background:#111;border-radius:15px;object-fit:cover}
+.calc-display{width:100%;height:80px;border:0;border-radius:14px;text-align:right;padding:14px;font-size:30px;margin-bottom:12px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc-grid button{height:53px;border:0;border-radius:12px;background:#e3e9f3;color:#26354b;font-size:19px}
+.calc-grid .op{background:#d6e6ff}
+@media(max-height:700px){
+ .phone{height:96vh}.widget-clock{margin-top:4px}.big-time{font-size:44px}
+ .weather{padding:8px 12px;margin:8px 2px}.app-grid{gap:13px 5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+
+<!-- Physical buttons -->
+<button class="side-key volume-up" aria-label="Volume up" onclick="changeVolume(5)"></button>
+<button class="side-key volume-down" aria-label="Volume down" onclick="changeVolume(-5)"></button>
+<button class="side-key power-key" aria-label="Power button" onclick="powerButton()"></button>
+<span class="volume-label">VOL</span>
+<span class="power-label">POWER</span>
+
+<div class="screen" id="screen">
+<div class="wallpaper" id="wallpaper"></div>
+<div class="hole"></div>
+<div class="status" id="status">
+ <span id="statusTime">09:41</span>
+ <span class="status-right">
+  <b style="font-size:9px">5G</b>
+  <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx=".6"/><rect x="4.3" y="5" width="3" height="6" rx=".6"/><rect x="8.6" y="2.5" width="3" height="8.5" rx=".6"/><rect x="12.9" y="0" width="3" height="11" rx=".6"/></svg>
+  <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M1 3.5a9 9 0 0113 0M3.3 6a5.7 5.7 0 018.4 0"/><circle cx="7.5" cy="9" r="1" fill="#fff" stroke="none"/></svg>
+  <span id="battery">100%</span>
+  <svg width="22" height="11" viewBox="0 0 22 11"><rect x=".5" y=".5" width="19" height="10" rx="3" fill="none" stroke="#fff" opacity=".7"/><rect x="2" y="2" width="16" height="7" rx="2" fill="#fff"/><rect x="20.2" y="3.5" width="1.5" height="4" rx=".7" fill="#fff" opacity=".7"/></svg>
+ </span>
+</div>
+
+<div class="lock" id="lock">
+ <div class="lock-time" id="lockTime">09:41</div>
+ <div class="lock-date" id="lockDate"></div>
+ <div class="lock-hint">Swipe up or tap fingerprint to unlock</div>
+ <div class="fingerprint" id="fingerprint">◎</div>
+</div>
+
+<div class="page home" id="home">
+ <div class="widget-clock" onclick="openApp('Clock')">
+  <div class="big-time" id="homeTime"></div>
+  <div class="widget-date" id="homeDate"></div>
+ </div>
+ <div class="weather" onclick="openApp('Weather')">
+  <div><div class="weather-temp">28° ☀️</div><small>Jalandhar · Sample weather</small></div>
+  <div style="font-size:29px">🌤️</div>
+ </div>
+ <div class="searchbar" onclick="openApp('Google')">
+  <span style="font-size:20px;color:#4285f4">G</span><span style="flex:1">Search with Google</span><span>🎙️</span><span>◎</span>
+ </div>
+ <div class="app-grid" id="homeGrid"></div>
+ <div class="dots" id="dots"></div>
+ <div class="edit-tools">
+  <button onclick="moveApp(-1)">← Previous</button>
+  <button onclick="moveApp(1)">Next →</button>
+  <button onclick="removeApp()">Remove</button>
+  <button onclick="finishEdit()">Done</button>
+ </div>
+ <div class="dock" id="dock"></div>
+</div>
+
+<div class="drawer" id="drawer">
+ <h2>All apps</h2>
+ <input id="drawerSearch" placeholder="Search apps..." oninput="renderDrawer()">
+ <div class="drawer-grid" id="drawerGrid"></div>
+</div>
+
+<div class="window" id="window">
+ <div class="app-header">
+  <button class="back" onclick="goBack()">‹</button>
+  <span id="appTitle">App</span>
+ </div>
+ <div class="body" id="appBody"></div>
+</div>
+
+<div class="quick" id="quick">
+ <div class="quick-top">
+  <div><div style="font-size:26px" id="quickTime"></div><small id="quickDate"></small></div>
+  <button class="action" onclick="closeQuick()">Done</button>
+ </div>
+ <div class="quick-grid">
+  <div class="tile on" onclick="toggleTile(this)">◉<strong>Wi-Fi</strong><small>On</small></div>
+  <div class="tile" onclick="toggleTile(this)">ᛒ<strong>Bluetooth</strong><small>Off</small></div>
+  <div class="tile" onclick="toggleTile(this)">✈<strong>Airplane mode</strong><small>Off</small></div>
+  <div class="tile" onclick="toggleTile(this)">◐<strong>Dark mode</strong><small>Off</small></div>
+  <div class="tile on" onclick="toggleTile(this)">⌖<strong>Location</strong><small>On</small></div>
+  <div class="tile" onclick="toggleTile(this)">◉<strong>Do Not Disturb</strong><small>Off</small></div>
+ </div>
+ <p style="margin-top:22px">☀ Brightness</p>
+ <input class="range" type="range" min="10" max="100" value="85" oninput="brightness(this.value)">
+ <p>🔊 Volume: <span id="volumeValue">60</span>%</p>
+ <input id="volumeSlider" class="range" type="range" min="0" max="100" value="60" oninput="setVolume(this.value)">
+ <button class="action" onclick="closeQuick();openApp('Settings')">⚙ Settings</button>
+ <button class="action secondary" onclick="closeQuick();openApp('Notifications')">Notifications</button>
+</div>
+
+<div class="recents" id="recents"></div>
+<div class="edgeback" id="edgeback" title="Back"></div>
+<div class="navzone" id="navzone" title="Tap: Home · Swipe up / double-tap: Recents"></div>
+<div class="navpill"></div>
+<div class="toast" id="toast"></div>
+</div>
+</div>
+
+<script>
+const apps=[
+["Google","G"],["Phone","📞"],["Messages","💬"],["Camera","📷"],
+["Gallery","🌄"],["Settings","⚙️"],["Play Store","▶️"],["Chrome","🌐"],
+["Calculator","🧮"],["Clock","⏰"],["Files","📁"],["Weather","🌤️"],
+["Calendar","📅"],["Music","🎵"],["Notes","📝"],["Recorder","🎙️"],
+["Contacts","👤"],["Downloads","⬇️"],["Security","🛡️"],["Themes","🎨"],
+["Compass","🧭"],["Browser","🌍"],["Community","👥"],["About phone","📱"]
+];
+
+let pages=[
+["Google","Play Store","Chrome","Camera","Gallery","Settings","Clock","Weather"],
+["Phone","Messages","Contacts","Calculator","Calendar","Notes","Files","Music"],
+["Recorder","Downloads","Security","Themes","Compass","Browser","Community","About phone"]
+];
+let page=0,selected=null,editing=false,contacts=[],notes=[],messages=[],photos=[],cameraStream=null,calc="0";
+let browserHistory=[],browserIndex=-1,browserTab=1;
+let volume=60,recents=[],gEl=null,gQ="";
+const $=id=>document.getElementById(id);
+
+function toast(s){
+ $("toast").textContent=s;$("toast").classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200);
+}
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+const ic={Phone:["#4cd964","#1a9b45"],Messages:["#4aa8ff","#1d67e0"],Camera:["#5b6270","#252a33"],Gallery:["#ffb347","#f0652f"],Settings:["#8e9bb0","#56627a"],Calculator:["#ff9f43","#e8590c"],Clock:["#2b3447","#0f1522"],Files:["#4dc3ff","#1f7fe0"],Weather:["#5fb8ff","#2c7be5"],Music:["#ff6b81","#e0245e"],Notes:["#ffd94d","#f5a623"],Recorder:["#ff5c5c","#c92a2a"],Contacts:["#5ac8fa","#1c8ad8"],Downloads:["#5de0a5","#12a05f"],Security:["#7c6cff","#4638d6"],Themes:["#ff7ad9","#a259ff"],Compass:["#3a4256","#161b28"],Browser:["#4dd0e1","#1a8fb0"],Community:["#ff9a62","#e85d2a"],"About phone":["#6c7a92","#3a4660"]};
+function icon(name){
+ if(name==="Google")return '<div class="app-icon"><span style="color:#4285f4;font-weight:bold">G</span></div>';
+ let a=apps.find(x=>x[0]===name),c=ic[name];
+ return `<div class="app-icon"${c?` style="background:linear-gradient(145deg,${c[0]},${c[1]});color:#fff"`:""}>${a?a[1]:"📦"}</div>`;
+}
+function updateTime(){
+ let d=new Date(),t=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ let date=d.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});
+ ["statusTime","lockTime","homeTime","quickTime"].forEach(id=>$(id).textContent=t);
+ ["lockDate","homeDate","quickDate"].forEach(id=>$(id).textContent=date);
+}
+updateTime();setInterval(updateTime,1000);
+
+/* POWER BUTTON */
+function powerButton(){
+ if($("lock").style.display==="none" && !$("lock").classList.contains("hidden")){
+  lockPhone();
+  toast("Screen locked");
+ }else if($("lock").classList.contains("hidden")){
+  wakeScreen();
+ }else{
+  unlock();
+  toast("Screen on");
+ }
+}
+function wakeScreen(){
+ $("lock").style.display="flex";
+ $("lock").classList.remove("hidden");
+ $("home").classList.remove("active");$("screen").classList.remove("awake");
+}
+function lockPhone(){
+ closeApp();closeDrawer();closeQuick();closeRecents();finishEdit();
+ $("home").classList.remove("active");$("screen").classList.remove("awake");
+ $("lock").style.display="flex";
+ $("lock").classList.remove("hidden");
+}
+
+/* VOLUME BUTTONS */
+function changeVolume(amount){
+ volume=Math.max(0,Math.min(100,volume+amount));
+ updateVolumeUI();
+ toast("Volume "+volume+"%");
+}
+function setVolume(v){
+ volume=Number(v);
+ updateVolumeUI();
+}
+function updateVolumeUI(){
+ $("volumeValue").textContent=volume;
+ $("volumeSlider").value=volume;
+}
+
+/* LOCK SCREEN */
+function unlock(){
+ $("lock").classList.add("hidden");
+ $("home").classList.add("active");$("screen").classList.add("awake");
+ setTimeout(()=>$("lock").style.display="none",350);
+}
+$("fingerprint").onclick=()=>{
+ $("fingerprint").style.boxShadow="0 0 30px #9ed0ff";
+ unlock();
+ toast("Fingerprint recognised · Simulation");
+};
+let lockY=0;
+$("lock").addEventListener("touchstart",e=>lockY=e.touches[0].clientY,{passive:true});
+$("lock").addEventListener("touchend",e=>{
+ if(lockY-e.changedTouches[0].clientY>45)unlock();
+},{passive:true});
+
+/* GESTURE NAVIGATION: tap pill = Home, swipe up / double-tap = Recents, left-edge swipe or tap = Back */
+function goHome(){
+ if($("recents").classList.contains("open")){closeRecents();return}
+ closeApp();closeDrawer();closeQuick();finishEdit();
+}
+function goBack(){
+ if($("recents").classList.contains("open"))return closeRecents();
+ if($("quick").classList.contains("open"))return closeQuick();
+ if($("drawer").classList.contains("open"))return closeDrawer();
+ if($("window").classList.contains("open")){
+  let t=$("appTitle").textContent;
+  if((t==="Chrome"||t==="Browser")&&browserIndex>=0){browserIndex>0?browserBack():browserHome()}
+  else if(t==="Google"&&gQ)gPage(gEl,"");
+  else closeApp();
+ }
+}
+function openRecents(){
+ if($("screen").classList.contains("awake")===false)return;
+ closeQuick();closeDrawer();closeApp();
+ let r=$("recents");
+ r.innerHTML=recents.length?`<div class="rcards">`+recents.map(n=>`<div class="rcard" onclick="closeRecents();openApp('${n}')"><div class="rhead">${icon(n)}<span>${n}</span></div><div class="rprev">${icon(n)}</div><span class="rx" onclick="event.stopPropagation();recents=recents.filter(x=>x!=='${n}');openRecents()">✕</span></div>`).join("")+`</div><button class="action" onclick="recents=[];closeRecents()">Clear all</button>`:"<p style='margin-top:200px;color:#c8d4e8'>No recent apps</p>";
+ r.classList.add("open");
+}
+function closeRecents(){$("recents").classList.remove("open")}
+$("navzone").onclick=goHome;
+$("navzone").ondblclick=openRecents;
+$("navzone").oncontextmenu=e=>{e.preventDefault();openRecents()};
+let ny=0;
+$("navzone").addEventListener("touchstart",e=>ny=e.touches[0].clientY,{passive:true});
+$("navzone").addEventListener("touchend",e=>{
+ let d=ny-e.changedTouches[0].clientY;
+ if(d>60){e.preventDefault();openRecents()}else if(d>20){e.preventDefault();goHome()}
+},{passive:false});
+$("edgeback").onclick=goBack;
+let ex=0;
+$("edgeback").addEventListener("touchstart",e=>ex=e.touches[0].clientX,{passive:true});
+$("edgeback").addEventListener("touchend",e=>{
+ if(e.changedTouches[0].clientX-ex>50){e.preventDefault();goBack()}
+},{passive:false});
+
+/* CONTROL CENTRE */
+$("status").addEventListener("click",openQuick);
+let statusY=0;
+$("screen").addEventListener("touchstart",e=>statusY=e.touches[0].clientY,{passive:true});
+$("screen").addEventListener("touchend",e=>{
+ if(statusY<45&&e.changedTouches[0].clientY-statusY>55&&$("lock").style.display==="none")openQuick();
+},{passive:true});
+function openQuick(){
+ if($("lock").style.display!=="none")return;
+ closeDrawer();closeApp();closeRecents();$("quick").classList.add("open");
+}
+function closeQuick(){$("quick").classList.remove("open")}
+function toggleTile(el){
+ el.classList.toggle("on");
+ el.querySelector("small").textContent=el.classList.contains("on")?"On":"Off";
+}
+function brightness(v){$("wallpaper").style.filter=`brightness(${.45+v/100*.7})`}
+
+/* HOME PAGES AND DRAWER */
+function renderHome(){
+ let grid=$("homeGrid");grid.innerHTML="";
+ pages[page].forEach(name=>{
+  let el=document.createElement("div");el.className="app";
+  el.innerHTML=icon(name)+`<span class="app-name">${name}</span>`;
+  el.onclick=()=>editing?(selected=name,toast(name+" selected")):openApp(name);
+  let timer;
+  el.addEventListener("touchstart",()=>timer=setTimeout(()=>startEdit(name),650),{passive:true});
+  el.addEventListener("touchend",()=>clearTimeout(timer));
+  el.addEventListener("contextmenu",e=>{e.preventDefault();startEdit(name)});
+  grid.appendChild(el);
+ });
+ $("dots").innerHTML="";
+ pages.forEach((_,i)=>{
+  let d=document.createElement("div");
+  d.className="dot"+(i===page?" selected":"");
+  d.onclick=()=>{page=i;renderHome()};
+  $("dots").appendChild(d);
+ });
+ $("dock").innerHTML="";
+ ["Phone","Messages","Google","Camera"].forEach(n=>{
+  let el=document.createElement("div");el.className="app";
+  el.innerHTML=icon(n);el.onclick=()=>openApp(n);$("dock").appendChild(el);
+ });
+}
+function startEdit(n){editing=true;selected=n;$("home").classList.add("editing");toast(n+" selected")}
+function finishEdit(){editing=false;selected=null;$("home").classList.remove("editing")}
+function moveApp(dir){
+ if(!selected)return toast("Long-press an app first");
+ let from=pages.findIndex(p=>p.includes(selected));
+ let to=Math.max(0,Math.min(2,from+dir));
+ if(from===to)return toast("No page in that direction");
+ pages[from]=pages[from].filter(x=>x!==selected);
+ pages[to].push(selected);page=to;finishEdit();renderHome();toast("App moved");
+}
+function removeApp(){
+ if(!selected)return toast("Select an app first");
+ pages=pages.map(p=>p.filter(x=>x!==selected));
+ finishEdit();renderHome();toast("Removed from home");
+}
+let sx=0,sy=0;
+$("home").addEventListener("touchstart",e=>{
+ sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+},{passive:true});
+$("home").addEventListener("touchend",e=>{
+ let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+ if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)){
+  page=Math.max(0,Math.min(2,page+(dx<0?1:-1)));renderHome();
+ }
+ if(dy<-65&&sy>$("home").clientHeight-100)openDrawer();
+},{passive:true});
+function openDrawer(){
+ closeApp();closeQuick();$("drawer").classList.add("open");
+ $("drawerSearch").value="";renderDrawer();
+}
+function closeDrawer(){$("drawer").classList.remove("open")}
+function renderDrawer(){
+ let q=$("drawerSearch").value.toLowerCase(),g=$("drawerGrid");g.innerHTML="";
+ apps.filter(a=>a[0].toLowerCase().includes(q)).forEach(a=>{
+  let el=document.createElement("div");el.className="app";
+  el.innerHTML=icon(a[0])+`<span class="app-name">${a[0]}</span>`;
+  el.onclick=()=>openApp(a[0]);g.appendChild(el);
+ });
+}
+
+/* APP ROUTING */
+function openApp(name){
+ closeDrawer();closeQuick();closeRecents();stopCamera();
+ if(name!=="Notifications")recents=[name,...recents.filter(x=>x!==name)].slice(0,6);
+ $("window").classList.remove("open");void $("window").offsetWidth;$("window").classList.add("open");
+ $("appTitle").textContent=name;let b=$("appBody");b.innerHTML="";
+ if(name==="Google")googleApp(b);
+ else if(name==="Chrome")chromeApp(b);
+ else if(name==="Browser")chromeApp(b);
+ else if(name==="Settings")settingsApp(b);
+ else if(name==="Contacts")contactsApp(b);
+ else if(name==="Themes")themesApp(b);
+ else if(name==="Notes")notesApp(b);
+ else if(name==="Calendar")calendarApp(b);
+ else if(name==="Play Store")storeApp(b);
+ else if(name==="Phone")phoneApp(b);
+ else if(name==="Messages")messagesApp(b);
+ else if(name==="Camera")cameraApp(b);
+ else if(name==="Gallery")galleryApp(b);
+ else if(name==="Calculator")calculatorApp(b);
+ else if(name==="Clock")clockApp(b);
+ else if(name==="Weather")weatherApp(b);
+ else if(name==="Notifications")notificationsApp(b);
+ else if(name==="Files"||name==="Downloads")filesApp(b);
+ else if(name==="About phone")aboutApp(b);
+ else genericApp(b,name);
+}
+function closeApp(){stopCamera();$("window").classList.remove("open")}
+function stopCamera(){
+ if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+}
+function heading(t,s=""){
+ return `<div class="panel"><h2>${t}</h2>${s?`<p style="color:#778195;margin-top:5px">${s}</p>`:""}</div>`;
+}
+
+/* GOOGLE APP - opens and searches inside the virtual phone */
+const gNews=[["📱","Android 17 brings new features to flagship phones","Tech · 2h"],["📈","India smartphone shipments see strong growth","Business · 4h"],["🌤️","Clear skies expected across Punjab this weekend","Weather · 5h"],["🎧","Best budget phones and earbuds to buy this month","Gadgets · 1d"]];
+function gLogoHTML(){return '<span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span>'}
+function googleApp(b){gPage(b,"")}
+function gPage(el,q){
+ gEl=el;gQ=q;let home=!q;
+ el.innerHTML=`<div class="google-screen">
+ ${home?`<div class="google-logo">${gLogoHTML()}</div>`:""}
+ <form class="google-search" id="gform">
+  <span>🔍</span><input id="gquery" value="${safe(q)}" placeholder="Search Google or type a URL">
+  <button type="button" id="gclear">✕</button>
+  <button type="submit">🎙️</button>
+ </form>
+ ${home?`<div class="google-shortcuts">
+  <button onclick="googleQuick('Latest technology news')">Technology</button>
+  <button onclick="googleQuick('Weather today')">Weather</button>
+  <button onclick="googleQuick('Android 17')">Android 17</button>
+ </div>
+ <p style="margin:22px 2px 4px;font-size:13px;color:#5f6368;font-weight:bold">Discover</p>
+ ${gNews.map(n=>`<div class="gcard" onclick="googleQuick(this.querySelector('b').textContent)"><span class="gi">${n[0]}</span><div><b>${safe(n[1])}</b><small>${safe(n[2])}</small></div></div>`).join("")}`
+ :`<div class="gtabs"><span class="sel">All</span><span>Images</span><span>News</span><span>Videos</span><span>Maps</span><span>Shopping</span></div><div id="gresults" class="google-results"></div>`}
+ </div>`;
+ $("gform").onsubmit=e=>{e.preventDefault();let v=$("gquery").value.trim();if(v)gPage(el,v);else toast("Enter a search")};
+ $("gclear").onclick=()=>{$("gquery").value="";$("gquery").focus()};
+ if($("browserAddress"))$("browserAddress").value=home?"https://www.google.com":"https://www.google.com/search?q="+encodeURIComponent(q);
+ if(!home)googleSearch(q);
+}
+function googleQuick(q){gPage(gEl||$("appBody"),q)}
+function gRes(u,t,p){
+ let h;try{h=new URL(u).hostname}catch(e){h=u}
+ return `<div class="google-result"><small>${safe(h)}</small><a href="#" data-u="${safe(u)}" onclick="openVirtualChrome(this.dataset.u);return false">${safe(t)}</a><p>${safe(p)}</p></div>`;
+}
+async function googleSearch(q){
+ const r=$("gresults");if(!r)return;
+ r.innerHTML="<div class='google-result'>Searching…</div>";
+ let html="",ai="",live=false;
+ try{
+  const ctl=new AbortController();setTimeout(()=>ctl.abort(),3500);
+  const res=await fetch("https://api.duckduckgo.com/?q="+encodeURIComponent(q)+"&format=json&no_html=1&skip_disambig=1",{signal:ctl.signal});
+  const d=await res.json();
+  if(d.AbstractText)ai=d.AbstractText;
+  (d.RelatedTopics||[]).filter(x=>x.Text&&x.FirstURL).slice(0,8).forEach(x=>{html+=gRes(x.FirstURL,x.Text.split(" - ")[0],x.Text);live=true});
+ }catch(e){}
+ if(gQ!==q||!$("gresults"))return;
+ const e=encodeURIComponent(q);
+ if(!live)[["https://en.wikipedia.org/wiki/Special:Search?search="+e,q+" - Wikipedia","Encyclopedia articles and background on "+q+"."],["https://www.youtube.com/results?search_query="+e,q+" - YouTube","Videos, tutorials and reviews about "+q+"."],["https://news.google.com/search?q="+e,q+" - Latest news","Recent news stories about "+q+"."],["https://www.reddit.com/search/?q="+e,q+" - Reddit","Community discussions about "+q+"."]].forEach(x=>html+=gRes(x[0],x[1],x[2]));
+ r.innerHTML=(ai?`<div class="gai"><b>✦ Overview</b><br>${safe(ai)}</div>`:"")+html+(live?"":"<p style='font-size:11px;color:#80868b;margin-top:14px'>Live results are unavailable here, so these are shortcuts to popular sites.</p>");
+}
+function openVirtualChrome(url){
+ openApp("Chrome");
+ setTimeout(()=>navigateBrowser(url,true),80);
+}
+
+/* VIRTUAL CHROME */
+function chromeApp(b){
+ browserHistory=[];browserIndex=-1;
+ b.innerHTML=`<div class="browser">
+ <div class="browser-toolbar">
+  <div class="browser-controls">
+   <button onclick="browserBack()">‹</button>
+   <button onclick="browserForward()">›</button>
+   <button onclick="browserRefresh()">↻</button>
+   <button onclick="browserHome()">⌂</button>
+   <span style="margin-left:auto;font-size:12px;color:#697589">▢ ${browserTab}</span>
+  </div>
+  <form class="address-row" id="addressForm">
+   <input id="browserAddress" placeholder="Search or enter website address">
+   <button>Go</button>
+  </form>
+ </div>
+ <div class="browser-tabs">
+  <button class="browser-tab active" onclick="browserHome()">＋ New tab</button>
+  <button class="browser-tab" onclick="navigateBrowser('https://www.google.com')">Google</button>
+ </div>
+ <div class="browser-content" id="browserContent">
+  <div class="browser-home">
+   <h1>Chrome</h1>
+   <form class="google-search" id="chromeSearch">
+    <span>🔍</span><input id="chromeQuery" placeholder="Search Google or enter address"><button>Go</button>
+   </form>
+   <p>Your virtual browser. Search from here or enter a website address.</p>
+   <button onclick="navigateBrowser('https://www.google.com')">Google</button>
+   <button onclick="navigateBrowser('https://www.wikipedia.org')">Wikipedia</button>
+  </div>
+ </div>
+ </div>`;
+ $("addressForm").onsubmit=e=>{e.preventDefault();navigateBrowser($("browserAddress").value)};
+ $("chromeSearch").onsubmit=e=>{e.preventDefault();navigateBrowser($("chromeQuery").value)};
+}
+function normalizeAddress(value){
+ let v=value.trim();if(!v)return "";
+ if(/^https?:\/\//i.test(v))return v;
+ if(/^[\w-]+(\.[\w-]+)+([/:?#].*)?$/i.test(v))return "https://"+v;
+ return "https://www.google.com/search?q="+encodeURIComponent(v);
+}
+function navigateBrowser(value,alreadyUrl=false){
+ let url=alreadyUrl?value:normalizeAddress(value);
+ if(!url)return toast("Enter a search or website");
+ if(browserIndex<browserHistory.length-1)browserHistory=browserHistory.slice(0,browserIndex+1);
+ browserHistory.push(url);browserIndex=browserHistory.length-1;loadBrowserUrl(url);
+}
+function loadBrowserUrl(url){
+ let content=$("browserContent");if(!content)return;
+ if($("browserAddress"))$("browserAddress").value=url;
+ let g=url.match(/^https?:\/\/(?:www\.)?google\.[a-z.]+\/?(?:search\?(?:.*&)?q=([^&]*))?/i);
+ if(g){
+  let q="";try{q=g[1]?decodeURIComponent(g[1].replace(/\+/g," ")):""}catch(e){}
+  gPage(content,q);$("browserAddress").value=url;return;
+ }
+ content.innerHTML=`<div class="browser-message">
+ <b>Virtual Chrome</b><p style="margin-top:8px">${safe(url)}</p>
+ <iframe class="browser-frame" id="browserFrame" src="${safe(url)}" referrerpolicy="no-referrer"></iframe>
+ <div id="frameFallback" style="margin-top:10px;font-size:12px;color:#68758a">If the page stays blank, the website may block embedded browsers. Your virtual phone will remain open.</div>
+ </div>`;
+ let frame=$("browserFrame");
+ frame.onload=()=>{let fb=$("frameFallback");if(fb)fb.textContent="Page load attempted. Some sites may prevent display inside embedded browsers."};
+}
+function browserBack(){
+ if(browserIndex>0){browserIndex--;loadBrowserUrl(browserHistory[browserIndex])}
+ else toast("No previous page");
+}
+function browserForward(){
+ if(browserIndex<browserHistory.length-1){browserIndex++;loadBrowserUrl(browserHistory[browserIndex])}
+ else toast("No next page");
+}
+function browserRefresh(){
+ if(browserIndex>=0)loadBrowserUrl(browserHistory[browserIndex]);
+ else browserHome();
+}
+function browserHome(){
+ if($("browserContent")){
+  $("browserContent").innerHTML=`<div class="browser-home">
+  <h1>Chrome</h1>
+  <form class="google-search" id="chromeSearch">
+   <span>🔍</span><input id="chromeQuery" placeholder="Search Google or enter address"><button>Go</button>
+  </form>
+  <p>Virtual Chrome home screen</p>
+  <button onclick="navigateBrowser('https://www.google.com')">Google</button>
+  <button onclick="navigateBrowser('https://www.wikipedia.org')">Wikipedia</button>
+  </div>`;
+  $("chromeSearch").onsubmit=e=>{e.preventDefault();navigateBrowser($("chromeQuery").value)};
+  $("browserAddress").value="";
+ }
+ browserHistory=[];browserIndex=-1;
+}
+
+/* SETTINGS */
+function settingsApp(b){
+ b.innerHTML=heading("Settings","HyperOS visual simulator")+
+ setting("About phone","Redmi Note 15 Pro+ 5G","openApp('About phone')")+
+ setting("Wi-Fi","Connected · simulated","toggleSetting(this)")+
+ setting("Bluetooth","Off · simulated","toggleSetting(this)")+
+ setting("Display & brightness","Wallpaper and screen","openApp('Themes')")+
+ setting("Refresh rate","120 Hz · simulated","toast('Refresh rate is simulated')")+
+ setting("Notifications","Manage notifications","openApp('Notifications')")+
+ setting("Battery","100% · simulated","toast('Battery is simulated')")+
+ setting("Apps","App management","openDrawer()")+
+ `<button class="action" onclick="lockPhone()">Lock device</button>`;
+}
+function setting(a,s,fn){return `<div class="setting-row" onclick="${fn}"><span>${a}<small>${s}</small></span>›</div>`}
+function toggleSetting(el){
+ let s=el.querySelector("small");
+ s.textContent=s.textContent.includes("On")?"Off · simulated":"On · simulated";
+ toast("Setting changed");
+}
+
+/* CONTACTS */
+function contactsApp(b){
+ b.innerHTML=heading("Contacts","Manage demo contacts")+
+ `<input class="field" id="contactName" placeholder="Contact name">
+ <input class="field" id="contactNumber" placeholder="Phone number">
+ <button class="action" onclick="addContact()">＋ Add contact</button>
+ <div id="contactList"></div>`;
+ renderContacts();
+}
+function addContact(){
+ let n=$("contactName").value.trim(),p=$("contactNumber").value.trim();
+ if(!n||!p)return toast("Enter name and number");
+ contacts.push({n,p});contactsApp($("appBody"));toast("Contact saved");
+}
+function renderContacts(){
+ let list=$("contactList");if(!list)return;
+ list.innerHTML=contacts.length?"":"<div class='panel'>No contacts yet.</div>";
+ contacts.forEach((c,i)=>{
+  let el=document.createElement("div");el.className="contact-card";
+  el.innerHTML=`<b>${safe(c.n)}</b><p>${safe(c.p)}</p><button class="action secondary" onclick="deleteContact(${i})">Delete</button>`;
+  list.appendChild(el);
+ });
+}
+function deleteContact(i){contacts.splice(i,1);renderContacts();toast("Contact deleted")}
+
+/* THEMES */
+function themesApp(b){
+ b.innerHTML=heading("Themes","Choose a wallpaper")+
+ ["Ocean blue","Midnight purple","Sunset orange","Forest green"].map((n,i)=>
+ `<div class="panel"><p>${n}</p><button class="action" onclick="setTheme(${i})">Apply</button></div>`).join("")+
+ `<button class="action" onclick="toggleDark()">Toggle dark mode</button>`;
+}
+function setTheme(n){
+ let t=[
+ "radial-gradient(ellipse at 75% 25%,#a0b9d8,transparent 32%),linear-gradient(140deg,#17253d,#536f91 55%,#10182c)",
+ "radial-gradient(ellipse at 70% 25%,#ad8bd5,transparent 35%),linear-gradient(140deg,#17102d,#49366f,#100d21)",
+ "radial-gradient(ellipse at 70% 25%,#ffc37a,transparent 35%),linear-gradient(140deg,#49243a,#c66d53,#24162c)",
+ "radial-gradient(ellipse at 70% 25%,#9bbd9b,transparent 35%),linear-gradient(140deg,#122d28,#47775c,#101d24)"
+ ];
+ $("wallpaper").style.background=t[n];toast("Wallpaper applied");
+}
+let darkMode=false;
+function toggleDark(){
+ darkMode=!darkMode;
+ $("window").style.background=darkMode?"#172033":"#f2f4f8";
+ $("window").style.color=darkMode?"white":"#172033";
+ toast("App appearance changed");
+}
+
+/* NOTES */
+function notesApp(b){
+ b.innerHTML=heading("Notes","Your session notes")+
+ `<input class="field" id="noteTitle" placeholder="Note title">
+ <textarea class="field" id="noteText" placeholder="Write your note..."></textarea>
+ <button class="action" onclick="saveNote()">Save note</button>
+ <div id="noteList"></div>`;
+ renderNotes();
+}
+function saveNote(){
+ let title=$("noteTitle").value.trim(),text=$("noteText").value.trim();
+ if(!title&&!text)return toast("Write something first");
+ notes.push({title:title||"Untitled",text});
+ notesApp($("appBody"));toast("Note saved");
+}
+function renderNotes(){
+ let el=$("noteList");if(!el)return;
+ el.innerHTML=notes.length?"":"<div class='panel'>No notes saved yet.</div>";
+ notes.forEach((n,i)=>{
+  let c=document.createElement("div");c.className="note-card";
+  c.innerHTML=`<b>${safe(n.title)}</b><p style="margin-top:8px">${safe(n.text)}</p><button class="action secondary" onclick="deleteNote(${i})">Delete</button>`;
+  el.appendChild(c);
+ });
+}
+function deleteNote(i){notes.splice(i,1);renderNotes();toast("Note deleted")}
+
+/* OTHER APPS */
+function calendarApp(b){
+ let d=new Date(),first=new Date(d.getFullYear(),d.getMonth(),1).getDay(),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ let h=`<div class="panel"><h2>${d.toLocaleDateString([],{month:"long",year:"numeric"})}</h2></div><div class="calc-grid">`;
+ ["S","M","T","W","T","F","S"].forEach(x=>h+=`<button>${x}</button>`);
+ for(let i=0;i<first;i++)h+="<button></button>";
+ for(let i=1;i<=days;i++)h+=`<button onclick="toast('Selected ${i}')">${i}</button>`;
+ b.innerHTML=h+"</div>";
+}
+function storeApp(b){
+ b.innerHTML=heading("Play Store","Simulated app discovery")+
+ ["Google","Chrome","Calculator","Calendar","Music","Notes","Camera","Clock"].map(n=>
+ `<div class="setting-row"><span>${n}<small>Demo app</small></span><button class="action" onclick="openApp('${n}')">Open</button></div>`).join("");
+}
+function phoneApp(b){
+ b.innerHTML=heading("Phone","Demo dial pad")+
+ `<input class="field" id="dial" placeholder="Phone number" readonly>
+ <div class="calc-grid" id="dialpad"></div>
+ <button class="action" style="width:100%;background:#199d5b" onclick="toast($('dial').value?'Calling (simulation)':'Enter a number')">📞 Call</button>`;
+ ["1","2","3","4","5","6","7","8","9","*","0","#","⌫"].forEach(x=>{
+  let e=document.createElement("button");e.textContent=x;
+  e.onclick=()=>{$("dial").value=x==="⌫"?$("dial").value.slice(0,-1):$("dial").value+x};
+  $("dialpad").appendChild(e);
+ });
+}
+function messagesApp(b){
+ b.innerHTML=heading("Messages","Session-only demo messages")+
+ `<div id="messageList"></div><input class="field" id="msgTo" placeholder="Contact or number">
+ <textarea class="field" id="msgText" placeholder="Type message"></textarea>
+ <button class="action" onclick="sendMessage()">Send</button>`;
+ messages.forEach(m=>$("messageList").innerHTML+=`<div class="panel"><b>${safe(m.to)}</b><p>${safe(m.text)}</p></div>`);
+}
+function sendMessage(){
+ let to=$("msgTo").value.trim(),text=$("msgText").value.trim();
+ if(!to||!text)return toast("Enter contact and message");
+ messages.push({to,text});messagesApp($("appBody"));toast("Demo message saved");
+}
+function cameraApp(b){
+ b.innerHTML=heading("Camera","Browser camera, if permission is granted")+
+ `<video id="video" class="camera-view" autoplay playsinline></video>
+ <button class="action" onclick="startCamera()">Start camera</button>
+ <button class="action" onclick="capturePhoto()">Capture</button>
+ <p id="cameraStatus" style="font-size:12px;margin-top:8px;color:#778195">Camera is off.</p>
+ <canvas id="canvas" style="display:none"></canvas>`;
+}
+async function startCamera(){
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:true});
+  $("video").srcObject=cameraStream;$("cameraStatus").textContent="Camera is active.";
+ }catch(e){toast("Camera permission denied or unavailable")}
+}
+function capturePhoto(){
+ let v=$("video");
+ if(!cameraStream||!v.videoWidth)return toast("Start camera first");
+ let c=$("canvas");c.width=v.videoWidth;c.height=v.videoHeight;
+ c.getContext("2d").drawImage(v,0,0);
+ photos.push(c.toDataURL("image/png"));toast("Photo saved to Gallery");
+}
+function galleryApp(b){
+ b.innerHTML=heading("Gallery",photos.length+" session photo(s)");
+ if(!photos.length){b.innerHTML+="<div class='panel'>No photos yet. Take one using Camera.</div>";return}
+ photos.forEach(src=>{
+  let i=document.createElement("img");i.src=src;
+  i.style.cssText="width:100%;border-radius:14px;margin-bottom:12px";
+  b.appendChild(i);
+ });
+}
+function calculatorApp(b){
+ b.innerHTML=`<input class="calc-display" id="calcDisplay" value="0" readonly><div class="calc-grid" id="calcGrid"></div>`;
+ ["AC","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","±","="].forEach(k=>{
+  let e=document.createElement("button");e.textContent=k;
+  if(["÷","×","−","+","="].includes(k))e.className="op";
+  e.onclick=()=>calcPress(k);$("calcGrid").appendChild(e);
+ });
+}
+function calcPress(k){
+ if(k==="AC")calc="0";
+ else if(k==="⌫")calc=calc.slice(0,-1)||"0";
+ else if(k==="±")calc=calc.startsWith("-")?calc.slice(1):"-"+calc;
+ else if(k==="="){
+  try{
+   let ex=calc.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-");
+   if(!/^[0-9+\-*/%.() ]+$/.test(ex))throw Error();
+   let n=Function('"use strict";return ('+ex+')')();
+   calc=Number.isFinite(n)?String(n):"Error";
+  }catch{calc="Error"}
+ }else if(k==="%")calc=String(Number(calc)/100);
+ else calc=calc==="0"?k:calc+k;
+ $("calcDisplay").value=calc;
+}
+function clockApp(b){
+ b.innerHTML=heading("Clock","Current device time")+
+ `<div class="panel" style="text-align:center;padding:35px">
+ <div style="font-size:45px">${new Date().toLocaleTimeString()}</div>
+ <p>${new Date().toDateString()}</p></div>
+ <button class="action" onclick="toast('Alarm demo')">＋ Add alarm</button>
+ <button class="action secondary" onclick="toast('Stopwatch demo')">Stopwatch</button>
+ <button class="action secondary" onclick="toast('Timer demo')">Timer</button>`;
+}
+function weatherApp(b){
+ b.innerHTML=heading("Weather","Sample forecast · Jalandhar")+
+ `<div class="panel" style="text-align:center;padding:35px">
+ <div style="font-size:55px">☀️</div><h1 style="font-size:45px">28°</h1>
+ <h3>Clear sky</h3><p>High 30° · Low 19°</p></div>
+ <p style="font-size:12px;color:#778195">Sample weather, not live forecast data.</p>`;
+}
+function notificationsApp(b){
+ b.innerHTML=heading("Notifications")+
+ `<div class="panel">System: Your virtual phone is ready.</div>
+ <div class="panel">Google: In-device search is available.</div>
+ <div class="panel">Tip: Tap the status bar to open Control Centre.</div>
+ <button class="action secondary" onclick="toast('Notifications cleared')">Clear all</button>`;
+}
+function filesApp(b){
+ b.innerHTML=heading("Files","Simulated file manager")+
+ ["Recent","Images","Audio","Documents","Downloads"].map(x=>`<div class="setting-row">${x} ›</div>`).join("")+
+ `<p style="font-size:11px;color:#778195">Does not access your actual device storage.</p>`;
+}
+function aboutApp(b){
+ b.innerHTML=heading("Redmi Note 15 Pro+ 5G","Virtual device")+
+ ["HyperOS 4 visual simulation","Android-style interface","Virtual device · Step 12","256 GB (illustrative)"].map(x=>`<div class="setting-row">${x}</div>`).join("")+
+ `<p style="font-size:11px;color:#778195">This is a browser simulation, not actual device firmware.</p>`;
+}
+function genericApp(b,n){
+ b.innerHTML=heading(n,n+" simulator")+
+ `<div class="panel">Welcome to ${n}.</div><button class="action" onclick="toast('${n} demo opened')">Open</button>`;
+}
+
+/* ESCAPE KEY */
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  if($("recents").classList.contains("open"))closeRecents();
+  else if($("quick").classList.contains("open"))closeQuick();
+  else if($("drawer").classList.contains("open"))closeDrawer();
+  else if($("window").classList.contains("open"))closeApp();
+ }
+});
+
+/* START */
+renderHome();
+updateVolumeUI();
+</script>
+</body>
+</html>
